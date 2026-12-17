@@ -4,95 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Demo Güzellik Merkezi — Yönetim Paneli</title>
- /* ===== KESİN MOBİL ÇERÇEVE DÜZELTMESİ ===== */
-    .layout.mobile-preview {
-      width: 100%;
-      max-width: 410px !important;
-      grid-template-columns: 1fr !important;
-      margin: 18px auto;
-      padding: 12px 12px 16px;
-      border: 8px solid #1f2927;
-      border-radius: 36px;
-      overflow-x: hidden !important;
-      box-sizing: border-box;
-    }
-
-    .layout.mobile-preview .main,
-    .layout.mobile-preview .sidebar,
-    .layout.mobile-preview .topbar,
-    .layout.mobile-preview .hero,
-    .layout.mobile-preview .kpi-card,
-    .layout.mobile-preview .card,
-    .layout.mobile-preview .calendar-card,
-    .layout.mobile-preview .staff-col {
-      min-width: 0 !important;
-      max-width: 100% !important;
-      box-sizing: border-box;
-    }
-
-    /* Üstteki gereksiz başlık ve footer'ı mobilde gizle */
-    .layout.mobile-preview .sb-brand,
-    .layout.mobile-preview .sb-footer {
-      display: none !important;
-    }
-
-    /* Menüyü 4'lü kompakt alt bar yap */
-    .layout.mobile-preview .sidebar {
-      position: sticky;
-      bottom: 0;
-      top: auto;
-      height: auto;
-      order: 2;
-      padding: 6px 8px;
-      border-radius: 18px;
-      gap: 0;
-      z-index: 30;
-    }
-
-    .layout.mobile-preview .sb-nav {
-      display: grid !important;
-      grid-template-columns: repeat(4, 1fr) !important;
-      gap: 4px;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .layout.mobile-preview .nav-item {
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 2px;
-      padding: 7px 2px;
-      font-size: 10px;
-      text-align: center;
-      white-space: normal;
-      line-height: 1.15;
-    }
-
-    .layout.mobile-preview .nav-icon {
-      font-size: 17px;
-      width: auto;
-    }
-
-    /* KPI'lar 2x2 derli toplu sığsın */
-    .layout.mobile-preview .kpi-grid {
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 8px;
-    }
-    .layout.mobile-preview .kpi-card { padding: 11px 12px; }
-    .layout.mobile-preview .kpi-val { font-size: 20px; }
-
-    /* Takvim, ajanda ve çift sütunlu kartlar tek sütun olsun */
-    .layout.mobile-preview .planner-layout,
-    .layout.mobile-preview .agenda-grid,
-    .layout.mobile-preview .grid-2 {
-      grid-template-columns: 1fr !important;
-    }
-
-    .layout.mobile-preview .topbar-actions {
-      width: 100%;
-      justify-content: space-between;
-    }
   <style>
     /* 🌿 NANE YEŞİLİ (Ferah SaaS Dashboard) */
     :root {
@@ -457,6 +368,96 @@
       .sidebar { position: static; height: auto; }
       .sb-nav { flex-direction: row; overflow-x: auto; }
       .grid-2 { grid-template-columns: 1fr; }
+    }
+    
+ /* ===== KESİN MOBİL ÇERÇEVE DÜZELTMESİ ===== */
+    .layout.mobile-preview {
+      width: 100%;
+      max-width: 410px !important;
+      grid-template-columns: 1fr !important;
+      margin: 18px auto;
+      padding: 12px 12px 16px;
+      border: 8px solid #1f2927;
+      border-radius: 36px;
+      overflow-x: hidden !important;
+      box-sizing: border-box;
+    }
+
+    .layout.mobile-preview .main,
+    .layout.mobile-preview .sidebar,
+    .layout.mobile-preview .topbar,
+    .layout.mobile-preview .hero,
+    .layout.mobile-preview .kpi-card,
+    .layout.mobile-preview .card,
+    .layout.mobile-preview .calendar-card,
+    .layout.mobile-preview .staff-col {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+
+    /* Üstteki gereksiz başlık ve footer'ı mobilde gizle */
+    .layout.mobile-preview .sb-brand,
+    .layout.mobile-preview .sb-footer {
+      display: none !important;
+    }
+
+    /* Menüyü 4'lü kompakt alt bar yap */
+    .layout.mobile-preview .sidebar {
+      position: sticky;
+      bottom: 0;
+      top: auto;
+      height: auto;
+      order: 2;
+      padding: 6px 8px;
+      border-radius: 18px;
+      gap: 0;
+      z-index: 30;
+    }
+
+    .layout.mobile-preview .sb-nav {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 4px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .layout.mobile-preview .nav-item {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 2px;
+      font-size: 10px;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.15;
+    }
+
+    .layout.mobile-preview .nav-icon {
+      font-size: 17px;
+      width: auto;
+    }
+
+    /* KPI'lar 2x2 derli toplu sığsın */
+    .layout.mobile-preview .kpi-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px;
+    }
+    .layout.mobile-preview .kpi-card { padding: 11px 12px; }
+    .layout.mobile-preview .kpi-val { font-size: 20px; }
+
+    /* Takvim, ajanda ve çift sütunlu kartlar tek sütun olsun */
+    .layout.mobile-preview .planner-layout,
+    .layout.mobile-preview .agenda-grid,
+    .layout.mobile-preview .grid-2 {
+      grid-template-columns: 1fr !important;
+    }
+
+    .layout.mobile-preview .topbar-actions {
+      width: 100%;
+      justify-content: space-between;
     }
   </style>
 </head>
