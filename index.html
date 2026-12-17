@@ -397,6 +397,7 @@
       <div id="dBody" style="font-size:13px; line-height:1.65;"></div>
       <div class="modal-actions">
         <button class="btn btn-green btn-sm" id="dConfirmBtn">✅ Teyit Alındı</button>
+        <button class="btn btn-sm" id="dRescheduleBtn" style="border-color:var(--accent); color:var(--accent);">🕒 Ertele</button>
         <button class="btn btn-primary btn-sm" id="dPayBtn">💳 Adisyonu Kapat</button>
         <button class="btn btn-danger btn-sm" id="dCancelBtn">İptal Et</button>
         <button class="btn btn-sm" onclick="closeModal('detailModal')">Kapat</button>
@@ -404,6 +405,26 @@
     </div>
   </div>
 
+  <!-- Randevu Erteleme Modalı -->
+  <div class="modal-backdrop" id="rescheduleModal">
+    <div class="modal">
+      <h2>🕒 Randevuyu Ertele</h2>
+      <p id="rInfo" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></p>
+      <div class="grid-2">
+        <div class="field"><label>Yeni Tarih</label><input class="input" type="date" id="rDate" /></div>
+        <div class="field"><label>Yeni Saat</label><input class="input" type="time" id="rTime" /></div>
+      </div>
+      <div class="field">
+        <label>Uzman</label>
+        <select id="rStaff"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-sm" onclick="closeModal('rescheduleModal')">Vazgeç</button>
+        <button class="btn btn-primary btn-sm" id="saveRescheduleBtn">Ertelemeyi Kaydet</button>
+      </div>
+    </div>
+  </div>
+  
   <!-- Walk-In Modalı -->
   <div class="modal-backdrop" id="walkInModal">
     <div class="modal">
@@ -765,6 +786,57 @@
     document.getElementById('dConfirmBtn').onclick = () => { patchStatus(activeDetailId, 'onaylandi', '✅ Randevu teyit edildi.'); closeModal('detailModal'); };
     document.getElementById('dPayBtn').onclick = () => { patchStatus(activeDetailId, 'tamamlandi', '💳 Adisyon kapatıldı.'); closeModal('detailModal'); };
     document.getElementById('dCancelBtn').onclick = () => { patchStatus(activeDetailId, 'iptal', '🗑️ Randevu iptal edildi.'); closeModal('detailModal'); };
+    
+    // Randevu Erteleme
+    document.getElementById('dRescheduleBtn').onclick = () => {
+      const a = allAppointments.find(x => String(x.id) === String(activeDetailId));
+      if (!a) return;
+      document.getElementById('rInfo').textContent = `${a.name} • ${a.service} (Mevcut: ${formatDateTr(a.date)} ${a.time})`;
+      document.getElementById('rDate').value = a.date;
+      document.getElementById('rTime').value = a.time;
+      document.getElementById('rStaff').innerHTML = STAFF.map(s => `<option value="${s}" ${s === a.staff ? 'selected' : ''}>${s}</option>`).join('');
+      closeModal('detailModal');
+      openModal('rescheduleModal');
+    };
+
+    document.getElementById('saveRescheduleBtn').onclick = async () => {
+      const a = allAppointments.find(x => String(x.id) === String(activeDetailId));
+      if (!a) return;
+      const newDate = document.getElementById('rDate').value;
+      const newTime = document.getElementById('rTime').value;
+      const newStaff = document.getElementById('rStaff').value;
+
+      if (!newDate || !newTime) return toast('Lütfen tarih ve saat seçin.');
+      const conflict = allAppointments.some(x =>
+        String(x.id) !== String(a.id) && x.date === newDate && x.staff === newStaff && x.time === newTime
+      );
+      if (conflict) return toast(`⚠️ ${newStaff} için ${newDate} ${newTime} dolu!`);
+
+      a.date = newDate;
+      a.time = newTime;
+      a.staff = newStaff;
+      selectedDate = newDate;
+      const [y, m] = newDate.split('-').map(Number);
+      viewYear = y;
+      viewMonth = m - 1;
+      closeModal('rescheduleModal');
+      renderAll();
+
+      if (!String(a.id).startsWith('mock-') && !String(a.id).startsWith('gap-') && !String(a.id).startsWith('tmp-')) {
+        try {
+          const res = await fetch(`${SB_URL}/randevular?id=eq.${a.id}`, {
+            method: 'PATCH',
+            headers: SB_HEADERS,
+            body: JSON.stringify({ tarih: newDate, saat: newTime, uzman_adi: newStaff })
+          });
+          toast(res.ok ? `✅ Randevu ${formatDateTr(newDate)} ${newTime} tarihine ertelendi.` : `⚠️ Yerel taşındı (Supabase HTTP ${res.status})`);
+        } catch (e) {
+          toast('⚠️ Yerel taşındı (Bağlantı hatası)');
+        }
+      } else {
+        toast(`✅ Randevu ${formatDateTr(newDate)} ${newTime} tarihine ertelendi.`);
+      }
+    };
 
     function openInvite(name, msg) {
       document.getElementById('msgTarget').textContent = `Alıcı: ${name}`;
