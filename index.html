@@ -115,17 +115,6 @@
       transition: all 0.25s ease;
     }
 
-    .layout.mobile-preview {
-      max-width: 410px;
-      grid-template-columns: 1fr;
-      border: 8px solid #1f2927;
-      border-radius: 36px;
-      margin: 18px auto;
-      padding: 12px;
-      min-height: auto;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
-    }
-
     /* SOL SABİT MENÜ (SIDEBAR) */
     .sidebar {
       background: var(--sidebar-bg);
@@ -139,11 +128,6 @@
       position: sticky;
       top: 18px;
       height: calc(100vh - 36px);
-    }
-    .layout.mobile-preview .sidebar {
-      position: static;
-      height: auto;
-      padding: 14px;
     }
 
     .sb-brand {
@@ -164,7 +148,6 @@
     .sb-brand span { font-size: 11px; color: var(--muted); font-weight: 600; }
 
     .sb-nav { display: flex; flex-direction: column; gap: 6px; }
-    .layout.mobile-preview .sb-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
 
     .nav-item {
       display: flex; align-items: center; gap: 10px;
@@ -191,7 +174,6 @@
       flex-direction: column;
       gap: 8px;
     }
-    .layout.mobile-preview .sb-footer { margin-top: 4px; }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -399,23 +381,43 @@
     }
     .toast.show { display: block; }
 
-    .layout.mobile-preview .kpi-grid,
-    .layout.mobile-preview .planner-layout,
-    .layout.mobile-preview .agenda-grid,
-    .layout.mobile-preview .grid-2 { grid-template-columns: 1fr; }
-
     @media (max-width: 1050px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .planner-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
-      .layout { grid-template-columns: 1fr; padding: 12px; }
-      .sidebar { position: static; height: auto; }
-      .sb-nav { flex-direction: row; overflow-x: auto; }
+      body { padding-bottom: 84px; }
+      .layout { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
+      .sidebar {
+        position: fixed;
+        left: 0; right: 0; bottom: 0; top: auto;
+        height: auto;
+        padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+        z-index: 40; gap: 0;
+        box-shadow: 0 -6px 24px rgba(15, 40, 35, 0.1);
+      }
+      .sb-brand, .sb-footer { display: none; }
+      .sb-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .nav-item {
+        flex-direction: column; justify-content: center; align-items: center;
+        gap: 3px; padding: 8px 4px; font-size: 10px; text-align: center; border-radius: 12px;
+      }
+      .nav-icon { font-size: 18px; width: auto; }
+      .topbar { padding: 10px 12px; }
+      .topbar-actions { width: 100%; justify-content: space-between; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .kpi-card { padding: 12px 14px; }
+      .kpi-val { font-size: 21px; }
       .grid-2 { grid-template-columns: 1fr; }
+      .fab { right: 14px; bottom: 82px; padding: 12px 18px; font-size: 13px; }
+      .toast { bottom: 88px; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal { max-width: 100%; border-radius: 24px 24px 0 0; padding: 20px 16px 26px; max-height: 88vh; overflow-y: auto; }
     }
-    
- /* ===== KESİN MOBİL ÇERÇEVE DÜZELTMESİ ===== */
+
+    /* ===== KESİN MOBİL ÇERÇEVE DÜZELTMESİ (Bilgisayar Önizleme) ===== */
     .layout.mobile-preview {
       width: 100%;
       max-width: 410px !important;
@@ -426,6 +428,7 @@
       border-radius: 36px;
       overflow-x: hidden !important;
       box-sizing: border-box;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
     }
 
     .layout.mobile-preview .main,
@@ -441,13 +444,11 @@
       box-sizing: border-box;
     }
 
-    /* Üstteki gereksiz başlık ve footer'ı mobilde gizle */
     .layout.mobile-preview .sb-brand,
     .layout.mobile-preview .sb-footer {
       display: none !important;
     }
 
-    /* Menüyü 4'lü kompakt alt bar yap */
     .layout.mobile-preview .sidebar {
       position: sticky;
       bottom: 0;
@@ -485,7 +486,6 @@
       width: auto;
     }
 
-    /* KPI'lar 2x2 derli toplu sığsın */
     .layout.mobile-preview .kpi-grid {
       grid-template-columns: repeat(2, 1fr) !important;
       gap: 8px;
@@ -493,7 +493,6 @@
     .layout.mobile-preview .kpi-card { padding: 11px 12px; }
     .layout.mobile-preview .kpi-val { font-size: 20px; }
 
-    /* Takvim, ajanda ve çift sütunlu kartlar tek sütun olsun */
     .layout.mobile-preview .planner-layout,
     .layout.mobile-preview .agenda-grid,
     .layout.mobile-preview .grid-2 {
@@ -540,11 +539,14 @@
         <div class="topbar-actions">
           <button class="btn" id="todayBtn">Bugüne Dön</button>
           <button class="btn" id="refreshBtn">🔄 Yenile</button>
-          <button class="btn" id="toggleMobileBtn">📱 Mobil</button><div class="theme-switch" title="Tema Değiştir">
+          <button class="btn" id="toggleMobileBtn">📱 Mobil</button>
+          <div class="theme-switch" title="Tema Değiştir">
             <button class="theme-btn active" id="themeNane" onclick="setTheme('nane')">🌿 Nane</button>
             <button class="theme-btn" id="themePastel" onclick="setTheme('pastel')">🍑 Pastel</button>
             <button class="theme-btn" id="themeKrom" onclick="setTheme('krom')">🖤 Krom</button>
           </div>
+        </div>
+      </div>
 
       <!-- Karşılama Hero Kartı -->
       <div class="hero">
@@ -1093,12 +1095,18 @@
     }
 
     function setTheme(theme) {
-      if (theme === 'pastel') document.documentElement.setAttribute('data-theme', 'pastel');
-      else document.documentElement.removeAttribute('data-theme');
+      if (theme === 'pastel' || theme === 'krom') {
+        document.documentElement.setAttribute('data-theme', theme);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
       localStorage.setItem('salon_theme', theme);
-      const btnN = document.getElementById('themeNane'), btnP = document.getElementById('themePastel');
-      if (btnN) btnN.classList.toggle('active', theme !== 'pastel');
+      const btnN = document.getElementById('themeNane');
+      const btnP = document.getElementById('themePastel');
+      const btnK = document.getElementById('themeKrom');
+      if (btnN) btnN.classList.toggle('active', theme !== 'pastel' && theme !== 'krom');
       if (btnP) btnP.classList.toggle('active', theme === 'pastel');
+      if (btnK) btnK.classList.toggle('active', theme === 'krom');
     }
     setTheme(localStorage.getItem('salon_theme') || 'nane');
 
