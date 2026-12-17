@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Güzellik Merkezi — Yönetim Paneli</title>
+  <style>
+    :root {
+      --bg: #f7f3f0;
+      --surface: #ffffff;
+      --surface-soft: #fcf9f7;
+      --text: #231c1f;
+      --muted: #786d72;
+      --border: #e8dfe3;
+      --accent: #9d5471;
+      --accent-hover: #874660;
+      --accent-soft: #f6eaef;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --yellow: #ca8a04;
+      --yellow-bg: #fef9c3;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(35, 28, 31, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 18px; }
+
+    .app-shell { max-width: 1280px; margin: 0 auto; transition: all 0.25s ease; }
+    .app-shell.mobile-preview {
+      max-width: 410px;
+      border: 8px solid #1f1a1c;
+      border-radius: 36px;
+      padding: 14px;
+      background: var(--bg);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+
+    /* Üst Kontrol Barı */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--surface); padding: 15px 20px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green-bg); color: #166534;
+      font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-green { background: var(--green-bg); color: #166534; border-color: #bbf7d0; }
+    .btn-danger { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Anlık Metrikler */
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 18px; box-shadow: var(--shadow);
+    }
+    .metric-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .metric-val { font-size: 24px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.5px; }
+    .metric-sub { font-size: 11px; color: var(--muted); }
+
+    /* 4 Sekme */
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Filtre Çipleri */
+    .staff-filters { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .chip {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* Ajanda */
+    .agenda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .app-shell.mobile-preview .agenda-grid,
+    .app-shell.mobile-preview .metrics,
+    .app-shell.mobile-preview .grid-2 { grid-template-columns: 1fr; }
+
+    .staff-col {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; box-shadow: var(--shadow);
+    }
+    .staff-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .staff-head h3 { font-size: 15px; font-weight: 700; }
+    .staff-badge { font-size: 11px; color: var(--muted); background: var(--bg); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+
+    .appt-card {
+      border: 1px solid var(--border); border-left: 5px solid var(--green); border-radius: 12px;
+      padding: 11px; margin-bottom: 10px; background: var(--surface); cursor: pointer; transition: 0.12s;
+    }
+    .appt-card:hover { transform: translateY(-1px); background: var(--surface-soft); }
+    .appt-card.bekliyor { border-left-color: var(--yellow); }
+    .appt-card.riskli { border-left-color: var(--red); background: #fff9f9; }
+    .appt-card.tamamlandi { border-left-color: var(--accent); opacity: 0.85; }
+
+    .appt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .appt-time { font-weight: 800; font-size: 13px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge.onaylandi { background: var(--green-bg); color: #166534; }
+    .badge.bekliyor { background: var(--yellow-bg); color: #854d0e; }
+    .badge.riskli { background: var(--red-bg); color: var(--red); }
+    .badge.tamamlandi { background: var(--accent-soft); color: var(--accent); }
+
+    .appt-name { font-weight: 700; font-size: 14px; }
+    .appt-srv { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .gap-block {
+      margin-top: 8px; border: 1.5px dashed var(--accent); background: var(--accent-soft);
+      border-radius: 9px; padding: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .gap-text { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+    /* Ortak Kartlar */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 10px; }
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 13px; background: #fff; color: var(--text);
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    /* Sağ Alt Walk-In */
+    .fab {
+      position: fixed; right: 22px; bottom: 22px; background: var(--accent); color: #fff;
+      border: none; border-radius: 999px; padding: 13px 20px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(157, 84, 113, 0.35); cursor: pointer; z-index: 20;
+    }
+
+    /* Modallar */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(35, 28, 31, 0.45);
+      justify-content: center; align-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 18px; width: 100%; max-width: 440px;
+      padding: 20px; border: 1px solid var(--border);
+    }
+    .modal h2 { font-size: 17px; margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      background: #231c1f; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; z-index: 80; text-align: center; max-width: 90vw;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 780px) {
+      .metrics, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Üst Kontrol Barı -->
+    <div class="topbar">
+      <div class="brand">
+        <h1>Demo Güzellik Merkezi</h1>
+        <p>Pzt–Cmt • 09:00–19:00 • Salon Yönetim Paneli</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span> Asistan Aktif</span>
+        <button class="btn" id="refreshBtn">🔄 Yenile</button>
+        <button class="btn" id="toggleMobileBtn">📱 Mobil Önizleme</button>
+      </div>
+    </div>
+
+    <!-- 3 Anlık Metrik Kartı -->
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Bugünkü Randevu</div>
+        <div class="metric-val" id="mCount">0</div>
+        <div class="metric-sub" id="mRiskSub">0 riskli teyit bekliyor</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Koltuk Doluluk Oranı</div>
+        <div class="metric-val" id="mOccupancy">0%</div>
+        <div class="metric-sub" id="mOccSub">Kapasite hesaplanıyor...</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Beklenen Günlük Ciro</div>
+        <div class="metric-val" id="mRevenue">0 ₺</div>
+        <div class="metric-sub" id="mRevSub">0 ₺ tahsil edildi</div>
+      </div>
+    </div>
+
+    <!-- 4 Sekme -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="agenda">📅 Günlük Ajanda</button>
+      <button class="tab-btn" data-tab="recovery">🛟 Koltuk Kurtarma & Bekleme</button>
+      <button class="tab-btn" data-tab="revenue">💳 Adisyon & Ciro Özeti</button>
+      <button class="tab-btn" data-tab="memory">🎨 Müşteri Hafızası & Ayarlar</button>
+    </div>
+
+    <!-- SEKME 1: AJANDA -->
+    <div class="panel active" id="tab-agenda">
+      <div class="staff-filters" id="staffFilters"></div>
+      <div class="agenda-grid" id="agendaGrid"></div>
+    </div>
+
+    <!-- SEKME 2: KOLTUK KURTARMA & BEKLEME -->
+    <div class="panel" id="tab-recovery">
+      <div class="grid-2">
+        <div class="card">
+          <h3>⚠️ Riskli / Teyit Vermeyen Randevular</h3>
+          <div id="riskList"></div>
+        </div>
+        <div class="card">
+          <h3>⏳ Bekleme Listesi (Boşluk Bekleyenler)</h3>
+          <div id="waitList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKME 3: ADİSYON & CİRO ÖZETİ -->
+    <div class="panel" id="tab-revenue">
+      <div class="grid-2">
+        <div class="card">
+          <h3>🧾 Açık Adisyonlar</h3>
+          <div id="openBillsList"></div>
+        </div>
+        <div class="card">
+          <h3>👩‍🎨 Uzman Bazlı Ciro Dağılımı</h3>
+          <div id="staffRevenueList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKME 4: MÜŞTERİ HAFIZASI & AYARLAR -->
+    <div class="panel" id="tab-memory">
+      <div class="grid-2">
+        <div class="card">
+          <h3>🎨 Boya Formülü & Müşteri Arşivi</h3>
+          <input class="input" id="memorySearch" placeholder="Müşteri adı veya boya kodu ara (ör: 7.1)..." style="margin-bottom:10px;" />
+          <div id="memoryList"></div>
+        </div>
+        <div class="card">
+          <h3>⚙️ Otomasyon Ayarları</h3>
+          <div class="field">
+            <label>Randevu Öncesi Hatırlatma Süresi</label>
+            <select id="setReminder">
+              <option value="60">1 saat önce</option>
+              <option value="120" selected>2 saat önce</option>
+              <option value="1440">1 gün önce</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>İşlemler Arası Temizlik Tampon Süresi</label>
+            <select id="setBuffer">
+              <option value="0">0 dk (Tampon yok)</option>
+              <option value="10" selected>10 dk</option>
+              <option value="15">15 dk</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="saveSettingsBtn">Ayarları Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sağ Alt Hızlı Ekle -->
+  <button class="fab" id="openWalkInBtn">+ Hızlı Ekle</button>
+
+  <!-- Randevu Detay Modalı -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <h2 id="dTitle">Randevu Detayı</h2>
+      <div id="dBody" style="font-size:13px; line-height:1.65;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-green btn-sm" id="dConfirmBtn">✅ Teyit Alındı</button>
+        <button class="btn btn-primary btn-sm" id="dPayBtn">💳 Adisyonu Kapat</button>
+        <button class="btn btn-danger btn-sm" id="dCancelBtn">İptal Et</button>
+        <button class="btn btn-sm" onclick="closeModal('detailModal')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Walk-In Modalı -->
+  <div class="modal-backdrop" id="walkInModal">
+    <div class="modal">
+      <h2>+ Hızlı Randevu Ekle (Walk-In)</h2>
+      <div class="field"><label>Müşteri Adı</label><input class="input" id="wName" placeholder="Örn: Ayşe Demir" /></div>
+      <div class="field"><label>Telefon</label><input class="input" id="wPhone" placeholder="05XX XXX XX XX" /></div>
+      <div class="field"><label>Uzman</label><select id="wStaff"></select></div>
+      <div class="grid-2">
+        <div class="field"><label>Saat</label><input class="input" id="wTime" value="14:00" /></div>
+        <div class="field">
+          <label>Hizmet</label>
+          <select id="wService">
+            <option value="Fön|30|350">Fön (30 dk - 350 ₺)</option>
+            <option value="Kesim + Fön|60|800">Kesim + Fön (60 dk - 800 ₺)</option>
+            <option value="Boya + Bakım|150|2200">Boya + Bakım (150 dk - 2200 ₺)</option>
+            <option value="Manikür|45|450">Manikür (45 dk - 450 ₺)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Boya Formülü / Not (Opsiyonel)</label><input class="input" id="wNote" placeholder="Örn: 7.1 Küllü Kumral + %6 Oksidan" /></div>
+      <div class="modal-actions">
+        <button class="btn btn-sm" onclick="closeModal('walkInModal')">Vazgeç</button>
+        <button class="btn btn-primary btn-sm" id="saveWalkInBtn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mesaj Önizleme Modalı -->
+  <div class="modal-backdrop" id="msgModal">
+    <div class="modal">
+      <h2>Otomatik Davet Mesajı Önizleme</h2>
+      <div class="field">
+        <label id="msgTarget">Alıcı:</label>
+        <textarea id="msgText" rows="4"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-sm" onclick="closeModal('msgModal')">Vazgeç</button>
+        <button class="btn btn-green btn-sm" id="sendMsgBtn">Onayla ve Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // SUPABASE BAĞLANTISI
+    const SB_URL = 'https://guqqxwnbxgxetzcswnrl.supabase.co/rest/v1';
+    const SB_KEY = 'sb_publishable_3s8gkZqGhP0fisXs_l8EGQ_bMn5MS9K';
+    const SB_HEADERS = {
+      apikey: SB_KEY,
+      Authorization: `Bearer ${SB_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    };
+
+    let STAFF = ['Elif Hn.', 'Selin', 'Zeynep'];
+    let selectedStaffFilter = 'Tümü';
+    let activeDetailId = null;
+
+    let appointments = [
+      {
+        id: 'mock-1', staff: 'Elif Hn.', time: '10:00', duration: 150, price: 2400,
+        name: 'Ece Yılmaz', phone: '0532 111 22 33', service: 'Ombre + Boya',
+        status: 'onaylandi', note: '7.1 Küllü Kumral + %6 Oksidan',
+        hasColorGap: true, gapTime: '11:00–11:30'
+      },
+      {
+        id: 'mock-2', staff: 'Selin', time: '11:00', duration: 120, price: 1800,
+        name: 'Büşra Aydın', phone: '0544 333 44 55', service: 'Dip Boya + Bakım',
+        status: 'bekliyor', note: '6.0 Koyu Kumral + %6 Oksidan',
+        hasColorGap: true, gapTime: '11:30–12:00'
+      },
+      {
+        id: 'mock-3', staff: 'Selin', time: '15:00', duration: 60, price: 750,
+        name: 'Derya Şahin', phone: '0505 444 55 66', service: 'Maşa & Şekillendirme',
+        status: 'riskli', note: 'Teyit mesajına yanıt vermedi'
+      },
+      {
+        id: 'mock-4', staff: 'Zeynep', time: '12:00', duration: 45, price: 450,
+        name: 'Sude Demir', phone: '0551 555 66 77', service: 'Manikür & Kalıcı Oje',
+        status: 'tamamlandi', note: 'Nude pembe tonları'
+      }
+    ];
+
+    const waitlist = [
+      { id: 101, name: 'Gamze Arslan', phone: '0536 777 88 99', want: 'Fön / Bakım (Bugün öğleden sonra)' },
+      { id: 102, name: 'Ceren Koç', phone: '0541 888 99 00', want: 'Kesim + Fön (Bugün her saat)' }
+    ];
+
+    const statusLabel = {
+      onaylandi: 'Geliyorum',
+      bekliyor: 'Teyit Bekliyor',
+      riskli: 'Riskli',
+      tamamlandi: 'Tahsil Edildi'
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function populateStaffSelect() {
+      document.getElementById('wStaff').innerHTML = STAFF.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function renderMetrics() {
+      const total = appointments.length;
+      const risk = appointments.filter(a => a.status === 'riskli').length;
+      const totalMin = appointments.reduce((s, a) => s + a.duration, 0);
+      const revenue = appointments.reduce((s, a) => s + a.price, 0);
+      const collected = appointments.filter(a => a.status === 'tamamlandi').reduce((s, a) => s + a.price, 0);
+      const capMin = Math.max(1, STAFF.length) * 10 * 60;
+      const occ = Math.min(100, Math.round((totalMin / capMin) * 100));
+
+      document.getElementById('mCount').textContent = total;
+      document.getElementById('mRiskSub').textContent = `${risk} riskli teyit bekliyor`;
+      document.getElementById('mOccupancy').textContent = `${occ}%`;
+      document.getElementById('mOccSub').textContent = `${STAFF.length} uzman • ${STAFF.length * 10} saat kapasite`;
+      document.getElementById('mRevenue').textContent = `${revenue.toLocaleString('tr-TR')} ₺`;
+      document.getElementById('mRevSub').textContent = `${collected.toLocaleString('tr-TR')} ₺ tahsil edildi`;
+    }
+
+    function renderFilters() {
+      document.getElementById('staffFilters').innerHTML = ['Tümü', ...STAFF].map(s =>
+        `<button class="chip ${selectedStaffFilter === s ? 'active' : ''}" onclick="setStaffFilter('${s}')">${s}</button>`
+      ).join('');
+    }
+    function setStaffFilter(s) { selectedStaffFilter = s; renderFilters(); renderAgenda(); }
+
+    function renderAgenda() {
+      const cols = selectedStaffFilter === 'Tümü' ? STAFF : [selectedStaffFilter];
+      document.getElementById('agendaGrid').innerHTML = cols.map(st => {
+        const list = appointments.filter(a => a.staff === st).sort((a, b) => a.time.localeCompare(b.time));
+        const cards = list.length ? list.map(a => `
+          <div class="appt-card ${a.status}" onclick="openDetail('${a.id}')">
+            <div class="appt-top">
+              <span class="appt-time">🕒 ${a.time} • ${a.duration} dk</span>
+              <span class="badge ${a.status}">${statusLabel[a.status] || a.status}</span>
+            </div>
+            <div class="appt-name">${a.name}</div>
+            <div class="appt-srv">${a.service} • ${a.price} ₺</div>
+            ${a.hasColorGap ? `
+              <div class="gap-block" onclick="event.stopPropagation(); addGapBlowdry('${a.id}')">
+                <span class="gap-text">⏳ Boya bekleme (${a.gapTime})</span>
+                <button class="btn btn-primary btn-sm">+ Fön Al</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('') : `<p style="font-size:12px;color:var(--muted);">Bugün kayıtlı randevu yok.</p>`;
+
+        return `
+          <div class="staff-col">
+            <div class="staff-head"><h3>${st}</h3><span class="staff-badge">${list.length} randevu</span></div>
+            ${cards}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecovery() {
+      const risks = appointments.filter(a => a.status === 'riskli');
+      document.getElementById('riskList').innerHTML = risks.length ? risks.map(r => `
+        <div class="list-row">
+          <div><strong>${r.name}</strong> (${r.staff} • ${r.time})<br><span style="font-size:12px;color:var(--muted);">${r.service} • ${r.phone}</span></div>
+          <button class="btn btn-danger btn-sm" onclick="openInvite('${r.name}', '${r.time} randevunuz için teyit bekliyoruz, gelecek misiniz?')">Yedek Çağır</button>
+        </div>
+      `).join('') : `<p style="font-size:13px;color:var(--muted);">Şu an riskli randevu yok. 🎉</p>`;
+
+      document.getElementById('waitList').innerHTML = waitlist.map(w => `
+        <div class="list-row">
+          <div><strong>${w.name}</strong><br><span style="font-size:12px;color:var(--muted);">${w.want} • ${w.phone}</span></div>
+          <button class="btn btn-green btn-sm" onclick="openInvite('${w.name}', 'Merhaba ${w.name}, bugün salonumuzda beklenmedik bir boşluk açıldı. Sizi araya alalım mı?')">WA Fırsat At</button>
+        </div>
+      `).join('');
+    }
+
+    function renderRevenue() {
+      const openBills = appointments.filter(a => a.status !== 'tamamlandi');
+      document.getElementById('openBillsList').innerHTML = openBills.length ? openBills.map(a => `
+        <div class="list-row">
+          <div><strong>${a.name}</strong> (${a.staff})<br><span style="font-size:12px;color:var(--muted);">${a.service} • ${a.price} ₺</span></div>
+          <button class="btn btn-primary btn-sm" onclick="closeBill('${a.id}')">Tahsil Et</button>
+        </div>
+      `).join('') : `<p style="font-size:13px;color:var(--muted);">Tüm adisyonlar kapatıldı. ✅</p>`;
+
+      document.getElementById('staffRevenueList').innerHTML = STAFF.map(st => {
+        const stList = appointments.filter(a => a.staff === st);
+        const sum = stList.reduce((s, a) => s + a.price, 0);
+        return `
+          <div class="list-row">
+            <div><strong>${st}</strong><br><span style="font-size:12px;color:var(--muted);">${stList.length} işlem</span></div>
+            <strong style="color:var(--accent);">${sum.toLocaleString('tr-TR')} ₺</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMemory() {
+      const q = (document.getElementById('memorySearch').value || '').toLowerCase();
+      const filtered = appointments.filter(a =>
+        a.name.toLowerCase().includes(q) || (a.note || '').toLowerCase().includes(q) || a.service.toLowerCase().includes(q)
+      );
+      document.getElementById('memoryList').innerHTML = filtered.length ? filtered.map(a => `
+        <div class="list-row">
+          <div><strong>${a.name}</strong> — <span style="font-size:12px;color:var(--muted);">${a.service}</span><br>
+          <span style="font-size:12px;color:var(--accent);font-weight:600;">${a.note || 'Not yok'}</span></div>
+          <span class="staff-badge">${a.staff}</span>
+        </div>
+      `).join('') : `<p style="font-size:12px;color:var(--muted);">Eşleşen kayıt bulunamadı.</p>`;
+    }
+
+    function addGapBlowdry(parentId) {
+      const parent = appointments.find(a => String(a.id) === String(parentId));
+      if (!parent) return;
+      parent.hasColorGap = false;
+      appointments.push({
+        id: 'gap-' + Date.now(), staff: parent.staff, time: parent.gapTime.split('–')[0],
+        duration: 30, price: 350, name: 'Araya Fön (Hızlı)', phone: 'Walk-in',
+        service: 'Ekstra Fön', status: 'onaylandi', note: `${parent.name} boya bekleme arasına alındı`
+      });
+      renderAll();
+      toast(`✅ ${parent.staff} için boya arasına Fön eklendi`);
+    }
+
+    function openDetail(id) {
+      const a = appointments.find(x => String(x.id) === String(id));
+      if (!a) return;
+      activeDetailId = a.id;
+      document.getElementById('dTitle').textContent = `${a.name} — ${a.time}`;
+      document.getElementById('dBody').innerHTML = `
+        <p><strong>Uzman:</strong> ${a.staff}</p>
+        <p><strong>Hizmet:</strong> ${a.service} (${a.duration} dk • ${a.price} ₺)</p>
+        <p><strong>Telefon:</strong> ${a.phone}</p>
+        <p><strong>Durum:</strong> <span class="badge ${a.status}">${statusLabel[a.status] || a.status}</span></p>
+        <p style="margin-top:8px; background:var(--accent-soft); padding:9px; border-radius:9px;">
+          <strong>🎨 Boya Formülü / Not:</strong><br>${a.note || 'Kayıtlı not yok'}
+        </p>
+      `;
+      openModal('detailModal');
+    }
+
+    async function patchStatus(id, newStatus, msg) {
+      const a = appointments.find(x => String(x.id) === String(id));
+      if (!a) return;
+      if (newStatus === 'iptal') {
+        appointments = appointments.filter(x => String(x.id) !== String(id));
+      } else {
+        a.status = newStatus;
+      }
+      renderAll();
+      if (!String(id).startsWith('mock-') && !String(id).startsWith('gap-')) {
+        try {
+          await fetch(`${SB_URL}/randevular?id=eq.${id}`, {
+            method: 'PATCH', headers: SB_HEADERS, body: JSON.stringify({ durum: newStatus })
+          });
+        } catch (e) {}
+      }
+      toast(msg);
+    }
+
+    function closeBill(id) { patchStatus(id, 'tamamlandi', '💳 Adisyon kapatıldı ve ciroya işlendi.'); }
+    document.getElementById('dConfirmBtn').onclick = () => { patchStatus(activeDetailId, 'onaylandi', '✅ Randevu teyit edildi.'); closeModal('detailModal'); };
+    document.getElementById('dPayBtn').onclick = () => { patchStatus(activeDetailId, 'tamamlandi', '💳 Adisyon kapatıldı.'); closeModal('detailModal'); };
+    document.getElementById('dCancelBtn').onclick = () => { patchStatus(activeDetailId, 'iptal', '🗑️ Randevu iptal edildi.'); closeModal('detailModal'); };
+
+    function openInvite(name, msg) {
+      document.getElementById('msgTarget').textContent = `Alıcı: ${name}`;
+      document.getElementById('msgText').value = msg;
+      openModal('msgModal');
+    }
+    document.getElementById('sendMsgBtn').onclick = () => { closeModal('msgModal'); toast('📨 Davet mesajı gönderildi (Simülasyon).'); };
+
+    document.getElementById('memorySearch').oninput = renderMemory;
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      toast(`⚙️ Kaydedildi: ${document.getElementById('setReminder').value} dk hatırlatma, ${document.getElementById('setBuffer').value} dk tampon.`);
+    };
+
+    document.getElementById('openWalkInBtn').onclick = () => { populateStaffSelect(); openModal('walkInModal'); };
+    document.getElementById('saveWalkInBtn').onclick = async () => {
+      const name = document.getElementById('wName').value.trim();
+      if (!name) return toast('Lütfen müşteri adını girin.');
+      const staff = document.getElementById('wStaff').value;
+      const time = document.getElementById('wTime').value.trim();
+      const [service, dur, price] = document.getElementById('wService').value.split('|');
+      const phone = document.getElementById('wPhone').value || 'Belirtilmedi';
+      const note = document.getElementById('wNote').value || '';
+      if (appointments.some(a => a.staff === staff && a.time === time)) {
+        return toast(`⚠️ ${staff} için ${time} saatinde çakışma var!`);
+      }
+
+      const newAppt = { id: 'tmp-' + Date.now(), staff, time, duration: Number(dur), price: Number(price), name, phone, service, status: 'onaylandi', note };
+      appointments.push(newAppt);
+      renderAll();
+      closeModal('walkInModal');
+      document.getElementById('wName').value = '';
+      document.getElementById('wPhone').value = '';
+      document.getElementById('wNote').value = '';
+
+      try {
+        const todayIso = new Date().toISOString().split('T')[0];
+        const res = await fetch(`${SB_URL}/randevular`, {
+          method: 'POST', headers: SB_HEADERS,
+          body: JSON.stringify({
+            tenant_id: 'demo', durum: 'onaylandi', kaynak: 'panel',
+            musteri_adi: name, telefon: phone, hizmet_adi: service,
+            uzman_adi: staff, tarih: todayIso, saat: time, sure_dk: Number(dur), fiyat: Number(price)
+          })
+        });
+        toast(res.ok ? `✅ ${name} Supabase'e kaydedildi.` : `⚠️ Yerel eklendi (Supabase HTTP ${res.status})`);
+      } catch (e) {
+        toast(`⚠️ Yerel eklendi (Bağlantı hatası)`);
+      }
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    document.getElementById('toggleMobileBtn').onclick = () => {
+      const shell = document.getElementById('appShell');
+      shell.classList.toggle('mobile-preview');
+      document.getElementById('toggleMobileBtn').textContent =
+        shell.classList.contains('mobile-preview') ? '🖥️ Masaüstü Görünüm' : '📱 Mobil Önizleme';
+    };
+
+    document.getElementById('refreshBtn').onclick = () => loadFromSupabase();
+
+    function renderAll() {
+      populateStaffSelect();
+      renderMetrics();
+      renderFilters();
+      renderAgenda();
+      renderRecovery();
+      renderRevenue();
+      renderMemory();
+    }
+
+    async function loadFromSupabase() {
+      try {
+        const res = await fetch(`${SB_URL}/randevular?tenant_id=eq.demo&durum=neq.iptal&order=saat.asc`, { headers: SB_HEADERS });
+        if (!res.ok) {
+          renderAll();
+          return toast(`⚠️ Supabase hatası: HTTP ${res.status} (RLS/yetki kontrolü gerekir)`);
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          appointments = rows.map(r => ({
+            id: r.id,
+            staff: r.uzman_adi || 'Uzman',
+            time: String(r.saat || '09:00').slice(0, 5),
+            duration: Number(r.sure_dk || 30),
+            price: Number(r.fiyat || 0),
+            name: r.musteri_adi || 'Müşteri',
+            phone: r.telefon || '',
+            service: r.hizmet_adi || '',
+            status: r.durum || 'onaylandi',
+            note: r.notlar || ''
+          }));
+          const dynamicStaff = [...new Set(appointments.map(a => a.staff).filter(Boolean))];
+          if (dynamicStaff.length > 0) STAFF = dynamicStaff;
+          renderAll();
+          toast(`✅ Supabase'ten ${rows.length} randevu yüklendi`);
+        } else {
+          renderAll();
+          toast("ℹ️ Supabase'te kayıtlı randevu yok, örnek veri gösteriliyor");
+        }
+      } catch (e) {
+        renderAll();
+        toast('⚠️ Supabase bağlantı hatası: ' + e.message);
+      }
+    }
+
+    loadFromSupabase();
+  </script>
+</body>
+</html>
