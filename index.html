@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Demo Güzellik Merkezi — Yönetim Paneli</title>
-<style>
+  <style>
     /* VARSAYILAN: 🌿 NANE YEŞİLİ (Ferah & Modern) */
     :root {
       --bg: #f3f7f6;
@@ -252,7 +252,50 @@
       width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px;
       font-size: 13px; background: var(--surface); color: var(--text);
     }
-    .field { margin
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    /* Sağ Alt Walk-In */
+    .fab {
+      position: fixed; right: 22px; bottom: 22px; background: var(--accent); color: #fff;
+      border: none; border-radius: 999px; padding: 14px 22px; font-size: 14px; font-weight: 700;
+      box-shadow: var(--fab-shadow); cursor: pointer; z-index: 20; transition: 0.15s;
+    }
+    .fab:hover { transform: translateY(-2px); background: var(--accent-hover); }
+
+    /* Modallar */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(22, 36, 34, 0.42);
+      justify-content: center; align-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 22px; width: 100%; max-width: 440px;
+      padding: 22px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .modal h2 { font-size: 17px; margin-bottom: 12px; font-weight: 800; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      background: #162422; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; z-index: 80; text-align: center; max-width: 90vw;
+    }
+    .toast.show { display: block; }
+
+    .app-shell.mobile-preview .planner-layout,
+    .app-shell.mobile-preview .agenda-grid,
+    .app-shell.mobile-preview .metrics,
+    .app-shell.mobile-preview .grid-2 { grid-template-columns: 1fr; }
+
+    @media (max-width: 900px) {
+      .planner-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .metrics, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -267,6 +310,10 @@
         <button class="btn" id="todayBtn">Bugüne Dön</button>
         <button class="btn" id="refreshBtn">🔄 Yenile</button>
         <button class="btn" id="toggleMobileBtn">📱 Mobil Önizleme</button>
+        <div class="theme-switch" title="Tema Değiştir">
+          <button class="theme-btn active" id="themeNane" onclick="setTheme('nane')">🌿 Nane</button>
+          <button class="theme-btn" id="themePastel" onclick="setTheme('pastel')">🍑 Pastel</button>
+        </div>
       </div>
     </div>
 
@@ -427,7 +474,7 @@
       </div>
     </div>
   </div>
-  
+
   <!-- Walk-In Modalı -->
   <div class="modal-backdrop" id="walkInModal">
     <div class="modal">
@@ -436,7 +483,7 @@
       <div class="field"><label>Telefon</label><input class="input" id="wPhone" placeholder="05XX XXX XX XX" /></div>
       <div class="grid-2">
         <div class="field"><label>Tarih</label><input class="input" type="date" id="wDate" /></div>
-        <div class="field"><label>Saat</label><input class="input" id="wTime" value="14:00" /></div>
+        <div class="field"><label>Saat</label><input class="input" type="time" id="wTime" value="14:00" /></div>
       </div>
       <div class="grid-2">
         <div class="field"><label>Uzman</label><select id="wStaff"></select></div>
@@ -570,7 +617,7 @@
       document.getElementById('calYear').textContent = viewYear;
 
       const firstDay = new Date(viewYear, viewMonth, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7; // Pazartesi başlangıçlı
+      const startOffset = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
 
@@ -789,7 +836,7 @@
     document.getElementById('dConfirmBtn').onclick = () => { patchStatus(activeDetailId, 'onaylandi', '✅ Randevu teyit edildi.'); closeModal('detailModal'); };
     document.getElementById('dPayBtn').onclick = () => { patchStatus(activeDetailId, 'tamamlandi', '💳 Adisyon kapatıldı.'); closeModal('detailModal'); };
     document.getElementById('dCancelBtn').onclick = () => { patchStatus(activeDetailId, 'iptal', '🗑️ Randevu iptal edildi.'); closeModal('detailModal'); };
-    
+
     // Randevu Erteleme
     document.getElementById('dRescheduleBtn').onclick = () => {
       const a = allAppointments.find(x => String(x.id) === String(activeDetailId));
@@ -968,6 +1015,20 @@
         if (!silent) toast('⚠️ Supabase bağlantı hatası: ' + e.message);
       }
     }
+
+    function setTheme(theme) {
+      if (theme === 'pastel') {
+        document.documentElement.setAttribute('data-theme', 'pastel');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      localStorage.setItem('salon_theme', theme);
+      const btnN = document.getElementById('themeNane');
+      const btnP = document.getElementById('themePastel');
+      if (btnN) btnN.classList.toggle('active', theme !== 'pastel');
+      if (btnP) btnP.classList.toggle('active', theme === 'pastel');
+    }
+    setTheme(localStorage.getItem('salon_theme') || 'nane');
 
     loadFromSupabase(false);
     // 15 saniyede bir sessiz otomatik yenileme
